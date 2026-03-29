@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book My Flight</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0d0d0d;
+            --sky: #1a6fff;
+            --sky-light: #e8f0ff;
+            --seat-empty: #dde8ff;
+            --seat-taken: #e8e8e8;
+            --seat-selected: #1a6fff;
+            --seat-hover: #a0bfff;
+            --card-bg: #ffffff;
+            --page-bg: #f4f6fb;
+            --accent: #ff5c2b;
+            --success: #00b87a;
+            --text-muted: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--page-bg);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        nav {
+            background: var(--ink);
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #fff;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+        }
+        .nav-brand span { color: var(--sky); }
+        .nav-links { display: flex; gap: 0.75rem; align-items: center; }
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+        .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+        .nav-links .btn-logout {
+            background: rgba(255,92,43,0.15);
+            color: var(--accent);
+            border: 1px solid rgba(255,92,43,0.3);
+        }
+        .nav-links .btn-logout:hover { background: var(--accent); color: #fff; }
+
+        .search-section {
+            background: var(--ink);
+            padding: 1.5rem 2rem 2rem;
+        }
+        .search-bar {
+            max-width: 860px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 14px;
+            padding: 1.2rem 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 0.75rem;
+            align-items: end;
+        }
+        .search-field label {
+            display: block;
+            font-family: 'Syne', sans-serif;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.45);
+            margin-bottom: 0.4rem;
+        }
+        .search-field input {
+            width: 100%;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 8px;
+            color: #fff;
+            padding: 0.6rem 0.9rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+        .search-field input::placeholder { color: rgba(255,255,255,0.3); }
+        .search-field input:focus { border-color: var(--sky); }
+        .search-field input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(0.4); }
+        .btn-search {
+            background: var(--sky);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 0.6rem 1.4rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+            height: 40px;
+        }
+        .btn-search:hover { background: #0f52d4; }
+
+        .main { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+        .section-header {
+            display: flex;
+            align-items: baseline;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        .section-header h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .result-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: var(--border);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+        }
+
+        .flights-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 1024px) { .flights-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 640px)  { .flights-grid { grid-template-columns: 1fr; } }
+
+        .flight-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            border: 1.5px solid var(--border);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+        .flight-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(26,111,255,0.1);
+        }
+
+        .card-header-strip {
+            background: linear-gradient(120deg, #0d0d0d 0%, #1a2540 100%);
+            padding: 1rem 1.25rem;
+        }
+        .route-label {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .route-arrow { color: var(--sky); }
+        .flight-meta { display: flex; gap: 1rem; margin-top: 0.35rem; }
+        .flight-meta span { font-size: 0.72rem; color: rgba(255,255,255,0.5); }
+        .flight-meta span strong { color: rgba(255,255,255,0.85); font-weight: 500; }
+
+        .card-body-area {
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .price-base {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+        .price-base small {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: var(--text-muted);
+            font-family: 'DM Sans', sans-serif;
+        }
+        .seats-badge {
+            font-size: 0.72rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        .seats-ok   { background: #dcfce7; color: #166534; }
+        .seats-low  { background: #fef9c3; color: #854d0e; }
+        .seats-full { background: #fee2e2; color: #991b1b; }
+
+        .field-label {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .discount-select {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 0.75rem;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.85rem;
+            color: var(--ink);
+            background: #fff;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.15s;
+            margin-bottom: 1rem;
+        }
+        .discount-select:focus { border-color: var(--sky); }
+
+        .live-price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--sky-light);
+            border-radius: 8px;
+            padding: 0.6rem 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .live-price-label { font-size: 0.75rem; color: var(--sky); font-weight: 600; }
+        .live-price-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--sky);
+        }
+
+        .btn-select-seats {
+            width: 100%;
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-select-seats:hover:not(:disabled) { background: var(--sky); }
+        .btn-select-seats:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .seats-display {
+            margin-top: 0.75rem;
+            padding: 0.6rem 0.85rem;
+            background: #f0f5ff;
+            border: 1.5px dashed var(--sky);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            color: var(--sky);
+            font-weight: 500;
+            display: none;
+        }
+        .seats-display.visible { display: block; }
+
+        .btn-book {
+            width: 100%;
+            background: var(--success);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 0.75rem;
+            display: none;
+        }
+        .btn-book:hover { background: #009966; }
+        .btn-book.visible { display: block; }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            color: var(--text-muted);
+        }
+        .empty-state h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        /* ── SEAT MODAL ── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-overlay.open { display: flex; }
+
+        .seat-modal {
+            background: #fff;
+            border-radius: 20px;
+            width: 92%;
+            max-width: 540px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.35);
+            animation: popIn 0.25s cubic-bezier(0.34,1.56,0.64,1) both;
+        }
+        @keyframes popIn {
+            from { transform: scale(0.85) translateY(24px); opacity: 0; }
+            to   { transform: scale(1)    translateY(0);    opacity: 1; }
+        }
+
+        .modal-head {
+            background: linear-gradient(120deg, #0d0d0d, #1a2540);
+            border-radius: 20px 20px 0 0;
+            padding: 1.25rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .modal-head h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 0;
+        }
+        .modal-head p { font-size: 0.76rem; color: rgba(255,255,255,0.45); margin: 0.2rem 0 0; }
+        .modal-close {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #fff;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            font-size: 0.95rem;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.22); }
+
+        .modal-body { padding: 1.25rem 1.5rem 1.5rem; }
+
+        .col-labels {
+            display: grid;
+            grid-template-columns: 28px repeat(3,1fr) 20px repeat(3,1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+        .col-labels span {
+            text-align: center;
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            font-family: 'Syne', sans-serif;
+        }
+
+        .cabin-box {
+            background: #f8fafc;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 0.85rem;
+            margin-bottom: 1rem;
+        }
+
+        .seat-row {
+            display: grid;
+            grid-template-columns: 28px repeat(3,1fr) 20px repeat(3,1fr);
+            gap: 4px;
+            margin-bottom: 4px;
+            align-items: center;
+        }
+        .row-num {
+            text-align: center;
+            font-size: 0.6rem;
+            font-weight: 600;
+            color: #9ca3af;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .seat {
+            aspect-ratio: 1;
+            border-radius: 5px 5px 3px 3px;
+            border: 1.5px solid #b8ccff;
+            background: var(--seat-empty);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.12s;
+            font-size: 0;          /* hide label text visually */
+        }
+        .seat::before {
+            content: '';
+            position: absolute;
+            top: -4px; left: 18%; width: 64%; height: 5px;
+            background: #b8ccff;
+            border-radius: 3px 3px 0 0;
+            transition: background 0.12s;
+        }
+        .seat:hover:not(.taken) {
+            background: var(--seat-hover);
+            border-color: var(--sky);
+            transform: translateY(-2px);
+        }
+        .seat:hover:not(.taken)::before { background: var(--sky); }
+
+        .seat.selected {
+            background: var(--seat-selected);
+            border-color: #0040cc;
+        }
+        .seat.selected::before { background: #0040cc; }
+
+        .seat.taken {
+            background: var(--seat-taken);
+            border-color: #d1d5db;
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+        .seat.taken::before { background: #d1d5db; }
+
+        .seat-legend {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        .legend-item {
+            display: flex; align-items: center; gap: 0.4rem;
+            font-size: 0.72rem; color: var(--text-muted); font-weight: 500;
+        }
+        .legend-swatch {
+            width: 14px; height: 14px;
+            border-radius: 3px;
+            border: 1.5px solid transparent;
+        }
+        .sw-available { background: var(--seat-empty);    border-color: #b8ccff; }
+        .sw-selected  { background: var(--seat-selected); border-color: #0040cc; }
+        .sw-taken     { background: var(--seat-taken);    border-color: #d1d5db; opacity: 0.45; }
+
+        .summary-box {
+            background: var(--sky-light);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            font-size: 0.82rem;
+        }
+        .summary-label { color: var(--text-muted); font-weight: 500; }
+        .summary-label strong { color: var(--ink); }
+        .summary-pill {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--sky);
+            background: rgba(26,111,255,0.12);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .btn-confirm {
+            width: 100%;
+            background: var(--sky);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 0.8rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-confirm:hover:not(:disabled) { background: #0f52d4; }
+        .btn-confirm:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        @media (max-width: 600px) {
+            .search-bar { grid-template-columns: 1fr 1fr; }
+            .btn-search { grid-column: span 2; width: 100%; }
+        }
+
+        /* ── INDIRECT FLIGHT STYLES ── */
+        .indirect-strip {
+            background: linear-gradient(120deg, #1a2540 0%, #0d3060 100%);
+        }
+        .via-city {
+            color: #fbbf24;
+            font-style: italic;
+        }
+        .layover-chip {
+            background: rgba(251,191,36,0.18);
+            color: #fbbf24;
+            border-radius: 12px;
+            padding: 0.1rem 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .indirect-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            background: #fef9c3;
+            color: #854d0e;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            letter-spacing: 0.04em;
+        }
+        .indirect-card {
+            border-color: #bfdbfe;
+        }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <a class="nav-brand" href="/">✈ Book<span>My</span>Flight</a>
+    <div class="nav-links">
+        <a href="/my-bookings">My Bookings</a>
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+</nav>
+
+<!-- SEARCH -->
+<div class="search-section">
+    <form action="/" method="get">
+        <div class="search-bar">
+            <div class="search-field">
+                <label>From</label>
+                <input name="source" placeholder="City or airport" th:value="${param.source}">
+            </div>
+            <div class="search-field">
+                <label>To</label>
+                <input name="dest" placeholder="City or airport" th:value="${param.dest}">
+            </div>
+            <div class="search-field">
+                <label>Date</label>
+                <input type="date" name="travelDate" th:value="${param.travelDate}">
+            </div>
+            <button type="submit" class="btn-search">Search</button>
+        </div>
+    </form>
+</div>
+
+<!-- FLIGHT LIST -->
+<div class="main">
+    <div class="section-header">
+        <h2>Available Flights</h2>
+        <span class="result-count" th:text="${deals.size()} + ' found'">0 found</span>
+    </div>
+
+    <!-- empty state -->
+    <div th:if="${deals.isEmpty()}" class="empty-state">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <h3>No flights found</h3>
+        <p>Try different search filters.</p>
+    </div>
+
+    <!-- cards -->
+    <div class="flights-grid" th:unless="${deals.isEmpty()}">
+        <div class="flight-card"
+             th:each="deal : ${deals}"
+             th:id="'card-' + ${deal.id}"
+             th:data-price="${deal.cost}"
+             th:data-taken="${deal.occupiedSeats}">
+
+            <!-- header -->
+            <div class="card-header-strip">
+                <div class="route-label">
+                    <span th:text="${deal.departureCity}"></span>
+                    <span class="route-arrow">→</span>
+                    <span th:text="${deal.arrivalCity}"></span>
+                </div>
+                <div class="flight-meta">
+                    <span>🗓 <strong th:text="${#temporals.format(deal.flightTime,'dd MMM yyyy')}"></strong></span>
+                    <span>🕐 <strong th:text="${#temporals.format(deal.flightTime,'HH:mm')}"></strong></span>
+                </div>
+            </div>
+
+            <!-- body -->
+            <div class="card-body-area">
+
+                <!-- price + seats -->
+                <div class="price-row">
+                    <div class="price-base">
+                        ₹<span th:text="${deal.cost}"></span>&nbsp;<small>/ seat</small>
+                    </div>
+                    <span class="seats-badge"
+                          th:classappend="${deal.availableSeats > 20} ? 'seats-ok' : (${deal.availableSeats > 5} ? 'seats-low' : 'seats-full')"
+                          th:text="${deal.availableSeats} + ' seats left'"></span>
+                </div>
+
+                <!-- discount -->
+                <label class="field-label">Discount Code</label>
+                <select class="discount-select"
+                        th:id="'disc-' + ${deal.id}"
+                        onchange="syncDiscount(this)">
+                    <option value="" data-percent="0">No discount</option>
+                    <option th:each="d : ${discounts}"
+                            th:value="${d.id}"
+                            th:data-percent="${d.percentage}"
+                            th:text="${d.description} + ' (' + ${d.code} + ')'"></option>
+                </select>
+
+                <!-- live price -->
+                <div class="live-price-row">
+                    <span class="live-price-label">Total Price</span>
+                    <span class="live-price-value" th:id="'live-' + ${deal.id}">₹<span th:text="${deal.cost}"></span></span>
+                </div>
+
+                <!-- select seats button -->
+                <button type="button"
+                        class="btn-select-seats"
+                        th:disabled="${deal.availableSeats <= 0}"
+                        th:onclick="'openModal(' + ${deal.id} + ')'">
+                    <span th:text="${deal.availableSeats <= 0} ? 'Fully Booked' : '🪑 Select Seats'"></span>
+                </button>
+
+                <!-- selected seats chip -->
+                <div class="seats-display" th:id="'disp-' + ${deal.id}"></div>
+
+                <!-- hidden booking form -->
+                <form action="/book" method="post" th:id="'form-' + ${deal.id}">
+                    <input type="hidden" name="flightIds"    th:value="${deal.id}">
+                    <input type="hidden" name="selectedSeats" th:id="'inp-seats-' + ${deal.id}" value="">
+                    <input type="hidden" name="discountId"    th:id="'inp-disc-'  + ${deal.id}" value="">
+                    <button type="submit" class="btn-book" th:id="'btn-book-' + ${deal.id}">
+                        ✓ Confirm Booking
+                    </button>
+                </form>
+
+            </div><!-- /card-body-area -->
+        </div><!-- /flight-card -->
+    </div><!-- /flights-grid -->
+
+    <!-- ── INDIRECT FLIGHTS ── -->
+    <div th:if="${indirectFlights != null and !indirectFlights.isEmpty()}" class="indirect-section">
+        <div class="section-header" style="margin-top:2.5rem;">
+            <h2>Connecting Flights</h2>
+            <span class="result-count" th:text="${indirectFlights.size()} + ' found'">0 found</span>
+            <span class="indirect-badge">1 Stop</span>
+        </div>
+
+        <div class="flights-grid">
+            <div class="flight-card indirect-card"
+                 th:each="ind : ${indirectFlights}"
+                 th:id="'icard-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}"
+                 th:data-price="${ind.totalCost}"
+                 th:data-taken1="${ind.leg1.occupiedSeats}"
+                 th:data-taken2="${ind.leg2.occupiedSeats}"
+                 th:data-dep1="${ind.leg1.departureCity}"
+                 th:data-arr1="${ind.leg1.arrivalCity}"
+                 th:data-dep2="${ind.leg2.departureCity}"
+                 th:data-arr2="${ind.leg2.arrivalCity}">
+
+                <div class="card-header-strip indirect-strip">
+                    <div class="route-label">
+                        <span th:text="${ind.leg1.departureCity}"></span>
+                        <span class="route-arrow">→</span>
+                        <span class="via-city" th:text="${ind.via}"></span>
+                        <span class="route-arrow">→</span>
+                        <span th:text="${ind.leg2.arrivalCity}"></span>
+                    </div>
+                    <div class="flight-meta" style="margin-top:0.5rem; gap:0.5rem; flex-wrap:wrap;">
+                        <span>✈ Leg 1: <strong th:text="${#temporals.format(ind.leg1.flightTime,'dd MMM HH:mm')}"></strong></span>
+                        <span class="layover-chip"
+                              th:text="'⏱ ' + ${ind.layoverMinutes / 60} + 'h ' + ${ind.layoverMinutes % 60} + 'm layover'"></span>
+                        <span>✈ Leg 2: <strong th:text="${#temporals.format(ind.leg2.flightTime,'dd MMM HH:mm')}"></strong></span>
+                    </div>
+                </div>
+
+                <div class="card-body-area">
+                    <div class="price-row">
+                        <div class="price-base">
+                            ₹<span th:text="${ind.totalCost}"></span>&nbsp;<small>/ seat</small>
+                        </div>
+                        <span class="seats-badge"
+                              th:classappend="${ind.minAvailableSeats > 20} ? 'seats-ok' : (${ind.minAvailableSeats > 5} ? 'seats-low' : 'seats-full')"
+                              th:text="${ind.minAvailableSeats} + ' seats left'"></span>
+                    </div>
+
+                    <label class="field-label">Discount Code</label>
+                    <select class="discount-select"
+                            th:id="'idisc-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}"
+                            th:onchange="'syncIndirectDiscount(this,' + ${ind.leg1.id} + ',' + ${ind.leg2.id} + ')'">
+                        <option value="" data-percent="0">No discount</option>
+                        <option th:each="d : ${discounts}"
+                                th:value="${d.id}"
+                                th:data-percent="${d.percentage}"
+                                th:text="${d.description} + ' (' + ${d.code} + ')'"></option>
+                    </select>
+
+                    <div class="live-price-row">
+                        <span class="live-price-label">Total Price</span>
+                        <span class="live-price-value"
+                              th:id="'ilive-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}">₹<span th:text="${ind.totalCost}"></span></span>
+                    </div>
+
+                    <!-- Leg 1 seat picker -->
+                    <label class="field-label" style="margin-bottom:0.25rem;">
+                        ✈ Leg 1 · <span th:text="${ind.leg1.departureCity} + ' → ' + ${ind.leg1.arrivalCity}"></span>
+                    </label>
+                    <button type="button"
+                            class="btn-select-seats"
+                            th:disabled="${ind.minAvailableSeats <= 0}"
+                            th:id="'ibtn-leg1-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}"
+                            th:onclick="'openIndirectLeg(1,' + ${ind.leg1.id} + ',' + ${ind.leg2.id} + ')'">
+                        <span th:text="${ind.minAvailableSeats <= 0} ? 'Fully Booked' : '🪑 Pick Leg 1 Seats'"></span>
+                    </button>
+                    <div class="seats-display" th:id="'idisp1-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}"></div>
+
+                    <!-- Leg 2 seat picker -->
+                    <label class="field-label" style="margin-top:0.75rem; margin-bottom:0.25rem;">
+                        ✈ Leg 2 · <span th:text="${ind.leg2.departureCity} + ' → ' + ${ind.leg2.arrivalCity}"></span>
+                    </label>
+                    <button type="button"
+                            class="btn-select-seats"
+                            th:disabled="${ind.minAvailableSeats <= 0}"
+                            th:id="'ibtn-leg2-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}"
+                            th:onclick="'openIndirectLeg(2,' + ${ind.leg1.id} + ',' + ${ind.leg2.id} + ')'">
+                        <span th:text="${ind.minAvailableSeats <= 0} ? 'Fully Booked' : '🪑 Pick Leg 2 Seats'"></span>
+                    </button>
+                    <div class="seats-display" th:id="'idisp2-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}"></div>
+
+                    <form action="/book" method="post" th:id="'iform-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}">
+                        <input type="hidden" name="flightIds"
+                               th:value="${ind.leg1.id} + ',' + ${ind.leg2.id}">
+                        <input type="hidden" name="selectedSeats"
+                               th:id="'iinp-seats1-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}" value="">
+                        <input type="hidden" name="selectedSeatsLeg2"
+                               th:id="'iinp-seats2-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}" value="">
+                        <input type="hidden" name="discountId"
+                               th:id="'iinp-disc-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}" value="">
+                        <button type="submit" class="btn-book"
+                                th:id="'ibtn-book-' + ${ind.leg1.id} + '-' + ${ind.leg2.id}">
+                            ✓ Confirm Booking
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div><!-- /indirect-section -->
+
+</div><!-- /main -->
+
+<!-- SEAT MODAL -->
+<div class="modal-overlay" id="seatModal" onclick="handleOverlayClick(event)">
+    <div class="seat-modal">
+        <div class="modal-head">
+            <div>
+                <h3 id="modal-route">Select Your Seats</h3>
+                <p>Click to select · Click again to deselect</p>
+            </div>
+            <button class="modal-close" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+
+            <!-- column headers -->
+            <div class="col-labels">
+                <span></span>
+                <span>A</span><span>B</span><span>C</span>
+                <span></span>
+                <span>D</span><span>E</span><span>F</span>
+            </div>
+
+            <!-- seat grid injected by JS -->
+            <div class="cabin-box" id="cabinGrid"></div>
+
+            <!-- legend -->
+            <div class="seat-legend">
+                <div class="legend-item"><div class="legend-swatch sw-available"></div> Available</div>
+                <div class="legend-item"><div class="legend-swatch sw-selected"></div>  Selected</div>
+                <div class="legend-item"><div class="legend-swatch sw-taken"></div>     Taken</div>
+            </div>
+
+            <!-- summary -->
+            <div class="summary-box">
+                <div class="summary-label" id="summary-text">No seats selected</div>
+                <div class="summary-pill" id="summary-pill">0 seats</div>
+            </div>
+
+            <button class="btn-confirm" id="btnConfirm" disabled onclick="confirmSeats()">
+                Select seats to continue
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ─── State ───────────────────────────────────────────────────────────────────
+    let activeFlight  = null;   // id of flight whose modal is open
+    let selectedSeats = new Set();
+    let takenSeats    = new Set();
+
+    // ─── Modal open/close ─────────────────────────────────────────────────────────
+    function openModal(flightId) {
+        activeFlight  = flightId;
+        selectedSeats = new Set();
+
+        // Restore already-confirmed seats for this card (if user re-opens)
+        const existingVal = document.getElementById('inp-seats-' + flightId).value;
+        if (existingVal) existingVal.split(',').forEach(s => selectedSeats.add(s.trim()));
+
+        const card    = document.getElementById('card-' + flightId);
+        const takenRaw = card.getAttribute('data-taken') || '';
+        takenSeats    = new Set(takenRaw.split(',').map(s => s.trim()).filter(Boolean));
+
+        // Set modal title
+        const routeEl = card.querySelector('.route-label');
+        document.getElementById('modal-route').textContent = routeEl ? routeEl.innerText : 'Select Seats';
+
+        buildGrid();
+        refreshSummary();
+        document.getElementById('seatModal').classList.add('open');
+    }
+
+    function closeModal() {
+        document.getElementById('seatModal').classList.remove('open');
+    }
+
+    function handleOverlayClick(e) {
+        if (e.target === document.getElementById('seatModal')) closeModal();
+    }
+
+    // ─── Grid builder ─────────────────────────────────────────────────────────────
+    function buildGrid() {
+        const ROWS = 10;
+        const COLS = ['A','B','C','D','E','F'];
+        const grid = document.getElementById('cabinGrid');
+        grid.innerHTML = '';
+
+        for (let r = 1; r <= ROWS; r++) {
+            const row = document.createElement('div');
+            row.className = 'seat-row';
+
+            // row number label
+            const rn = document.createElement('div');
+            rn.className = 'row-num';
+            rn.textContent = r;
+            row.appendChild(rn);
+
+            COLS.forEach((col, i) => {
+                // aisle gap after column C (index 2)
+                if (i === 3) {
+                    const gap = document.createElement('div');
+                    row.appendChild(gap);
+                }
+
+                const seatId = r + col;
+                const seat   = document.createElement('div');
+                seat.className = 'seat';
+                seat.id        = 'seat-' + seatId;
+                seat.setAttribute('title', seatId);
+
+                if (takenSeats.has(seatId)) {
+                    seat.classList.add('taken');
+                } else {
+                    if (selectedSeats.has(seatId)) seat.classList.add('selected');
+                    seat.addEventListener('click', () => toggleSeat(seatId));
+                }
+
+                row.appendChild(seat);
+            });
+
+            grid.appendChild(row);
+        }
+    }
+
+    // ─── Toggle a seat ────────────────────────────────────────────────────────────
+    function toggleSeat(seatId) {
+        const el = document.getElementById('seat-' + seatId);
+        if (!el || el.classList.contains('taken')) return;
+
+        if (selectedSeats.has(seatId)) {
+            selectedSeats.delete(seatId);
+            el.classList.remove('selected');
+        } else {
+            selectedSeats.add(seatId);
+            el.classList.add('selected');
+        }
+        refreshSummary();
+    }
+
+    // ─── Update modal summary + confirm button ────────────────────────────────────
+    function refreshSummary() {
+        const count  = selectedSeats.size;
+        const sorted = [...selectedSeats].sort((a,b) => {
+            const rA = parseInt(a), rB = parseInt(b);
+            return rA !== rB ? rA - rB : a.slice(-1).localeCompare(b.slice(-1));
+        });
+
+        const pill = document.getElementById('summary-pill');
+        const text = document.getElementById('summary-text');
+        const btn  = document.getElementById('btnConfirm');
+
+        pill.textContent = count + (count === 1 ? ' seat' : ' seats');
+
+        if (count === 0) {
+            text.innerHTML = 'No seats selected';
+            btn.disabled   = true;
+            btn.textContent = 'Select seats to continue';
+        } else {
+            text.innerHTML  = '<strong>' + sorted.join(', ') + '</strong>';
+            btn.disabled    = false;
+            btn.textContent = 'Confirm — ' + sorted.join(', ');
+        }
+
+        // Also update the live price on the card while modal is open
+        refreshPrice(activeFlight);
+    }
+
+    // ─── Confirm seats → write to hidden form, show book button ───────────────────
+    function confirmSeats() {
+        if (!activeFlight || selectedSeats.size === 0) return;
+
+        const sorted   = [...selectedSeats].sort((a,b) => {
+            const rA = parseInt(a), rB = parseInt(b);
+            return rA !== rB ? rA - rB : a.slice(-1).localeCompare(b.slice(-1));
+        });
+        const seatsStr = sorted.join(',');
+
+        // Write to hidden inputs
+        document.getElementById('inp-seats-' + activeFlight).value = seatsStr;
+
+        const discSel = document.getElementById('disc-' + activeFlight);
+        document.getElementById('inp-disc-' + activeFlight).value = discSel ? discSel.value : '';
+
+        // Show chip
+        const disp = document.getElementById('disp-' + activeFlight);
+        disp.textContent = '🪑 ' + seatsStr;
+        disp.classList.add('visible');
+
+        // Show book button
+        document.getElementById('btn-book-' + activeFlight).classList.add('visible');
+
+        refreshPrice(activeFlight);
+        closeModal();
+    }
+
+    // ─── Live price calculation ───────────────────────────────────────────────────
+    function refreshPrice(flightId) {
+        if (!flightId) return;
+        const card = document.getElementById('card-' + flightId);
+        if (!card) return;
+
+        const base = parseFloat(card.getAttribute('data-price')) || 0;
+
+        // Seat count: use modal selection if this flight is active, else read hidden input
+        let qty;
+        if (flightId === activeFlight) {
+            qty = selectedSeats.size || 1;
+        } else {
+            const inp = document.getElementById('inp-seats-' + flightId);
+            qty = (inp && inp.value) ? inp.value.split(',').filter(Boolean).length : 1;
+        }
+
+        const discSel = document.getElementById('disc-' + flightId);
+        const pct = discSel
+            ? parseFloat(discSel.selectedOptions[0].getAttribute('data-percent')) || 0
+            : 0;
+
+        const total = base * qty * (1 - pct);
+        const liveEl = document.getElementById('live-' + flightId);
+        if (liveEl) liveEl.textContent = '₹' + total.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    // ─── Sync discount dropdown → hidden input + refresh price ────────────────────
+    function syncDiscount(selectEl) {
+        // Find which flight this select belongs to by its id ("disc-{id}")
+        const flightId = selectEl.id.replace('disc-', '');
+        document.getElementById('inp-disc-' + flightId).value = selectEl.value;
+        refreshPrice(flightId);
+    }
+
+    // ─── Indirect flight support ──────────────────────────────────────────────────
+    // activeIndirect = { leg1Id, leg2Id, legNum (1 or 2) }
+    let activeIndirect = null;
+
+    function openIndirectLeg(legNum, leg1Id, leg2Id) {
+        activeIndirect = { leg1Id, leg2Id, legNum };
+        activeFlight = null;
+        selectedSeats = new Set();
+
+        const key = leg1Id + '-' + leg2Id;
+        const card = document.getElementById('icard-' + key);
+
+        // Each leg only blocks seats taken on that specific flight
+        const takenAttr = legNum === 1 ? 'data-taken1' : 'data-taken2';
+        const takenRaw = card.getAttribute(takenAttr) || '';
+        takenSeats = new Set(takenRaw.split(',').map(s => s.trim()).filter(Boolean));
+
+        // Restore previously confirmed seats for this leg if re-opening
+        const inputId = legNum === 1
+            ? 'iinp-seats1-' + key
+            : 'iinp-seats2-' + key;
+        const existing = document.getElementById(inputId).value;
+        if (existing) existing.split(',').forEach(s => selectedSeats.add(s.trim()));
+
+        const leg = legNum === 1
+            ? { dep: card.getAttribute('data-dep1'), arr: card.getAttribute('data-arr1') }
+            : { dep: card.getAttribute('data-dep2'), arr: card.getAttribute('data-arr2') };
+
+        document.getElementById('modal-route').textContent =
+            'Leg ' + legNum + ' — ' + (leg.dep || '') + ' → ' + (leg.arr || '');
+
+        buildGrid();
+        refreshSummary();
+        document.getElementById('seatModal').classList.add('open');
+    }
+
+    // Override confirmSeats to handle indirect legs
+    const _originalConfirmSeats = confirmSeats;
+    confirmSeats = function () {
+        if (activeIndirect) {
+            if (selectedSeats.size === 0) return;
+            const { leg1Id, leg2Id, legNum } = activeIndirect;
+            const key = leg1Id + '-' + leg2Id;
+
+            const sorted = [...selectedSeats].sort((a, b) => {
+                const rA = parseInt(a), rB = parseInt(b);
+                return rA !== rB ? rA - rB : a.slice(-1).localeCompare(b.slice(-1));
+            });
+            const seatsStr = sorted.join(',');
+
+            // Write into the correct hidden input
+            const inputId = legNum === 1 ? 'iinp-seats1-' + key : 'iinp-seats2-' + key;
+            document.getElementById(inputId).value = seatsStr;
+
+            // Show chip for this leg
+            const dispId = legNum === 1 ? 'idisp1-' + key : 'idisp2-' + key;
+            const disp = document.getElementById(dispId);
+            disp.textContent = '🪑 ' + seatsStr;
+            disp.classList.add('visible');
+
+            // Update discount hidden input
+            const discSel = document.getElementById('idisc-' + key);
+            document.getElementById('iinp-disc-' + key).value = discSel ? discSel.value : '';
+
+            closeModal();
+            activeIndirect = null;
+
+            // Show confirm button only once BOTH legs have seats picked
+            const seats1 = document.getElementById('iinp-seats1-' + key).value;
+            const seats2 = document.getElementById('iinp-seats2-' + key).value;
+            if (seats1 && seats2) {
+                document.getElementById('ibtn-book-' + key).classList.add('visible');
+                refreshIndirectPrice(leg1Id, leg2Id);
+            }
+        } else {
+            _originalConfirmSeats();
+        }
+    };
+
+    function refreshIndirectPrice(leg1Id, leg2Id) {
+        const key = leg1Id + '-' + leg2Id;
+        const card = document.getElementById('icard-' + key);
+        if (!card) return;
+        const base = parseFloat(card.getAttribute('data-price')) || 0;
+        // Use the larger of the two seat counts for pricing (both must be same quantity ideally)
+        const inp1 = document.getElementById('iinp-seats1-' + key);
+        const inp2 = document.getElementById('iinp-seats2-' + key);
+        const qty1 = (inp1 && inp1.value) ? inp1.value.split(',').filter(Boolean).length : 1;
+        const qty2 = (inp2 && inp2.value) ? inp2.value.split(',').filter(Boolean).length : 1;
+        const qty = Math.max(qty1, qty2);
+        const discSel = document.getElementById('idisc-' + key);
+        const pct = discSel ? parseFloat(discSel.selectedOptions[0].getAttribute('data-percent')) || 0 : 0;
+        const total = base * qty * (1 - pct);
+        const liveEl = document.getElementById('ilive-' + key);
+        if (liveEl) liveEl.textContent = '₹' + total.toLocaleString('en-IN', { maximumFractionDigits: 0 });
+    }
+
+    function syncIndirectDiscount(selectEl, leg1Id, leg2Id) {
+        const key = leg1Id + '-' + leg2Id;
+        document.getElementById('iinp-disc-' + key).value = selectEl.value;
+        refreshIndirectPrice(leg1Id, leg2Id);
+    }
+
+    // Reset activeIndirect on modal close
+    const _origClose = closeModal;
+    closeModal = function () {
+        _origClose();
+        activeIndirect = null;
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings · BookMyFlight</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #0d0d0d;
+            --sky: #1a6fff;
+            --sky-light: #e8f0ff;
+            --page-bg: #f4f6fb;
+            --card-bg: #ffffff;
+            --border: #e5e7eb;
+            --muted: #6b7280;
+            --success: #00b87a;
+            --accent: #ff5c2b;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--page-bg);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        nav {
+            background: var(--ink);
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .nav-brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #fff;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+        }
+        .nav-brand span { color: var(--sky); }
+        .nav-links { display: flex; gap: 0.75rem; align-items: center; }
+        .nav-links a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            transition: all 0.15s;
+        }
+        .nav-links a:hover { color: #fff; background: rgba(255,255,255,0.08); }
+        .nav-links .btn-logout {
+            background: rgba(255,92,43,0.15);
+            color: var(--accent);
+            border: 1px solid rgba(255,92,43,0.3);
+        }
+        .nav-links .btn-logout:hover { background: var(--accent); color: #fff; }
+
+        .main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 4rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        .page-header h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .page-header p {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-top: 0.3rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            color: var(--muted);
+        }
+        .empty-state h3 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.1rem;
+            margin: 1rem 0 0.5rem;
+        }
+        .empty-state a {
+            display: inline-block;
+            margin-top: 1.25rem;
+            background: var(--sky);
+            color: #fff;
+            padding: 0.7rem 1.6rem;
+            border-radius: 10px;
+            text-decoration: none;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        /* Booking card */
+        .booking-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+        }
+
+        .card-head {
+            background: linear-gradient(120deg, #0d0d0d, #1a2540);
+            padding: 1.1rem 1.4rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .route-label {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.05rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .route-arrow { color: var(--sky); }
+        .booking-meta { font-size: 0.75rem; color: rgba(255,255,255,0.45); margin-top: 0.25rem; }
+        .booking-meta strong { color: rgba(255,255,255,0.8); font-weight: 500; }
+
+        .booking-ref {
+            font-size: 0.7rem;
+            font-family: monospace;
+            color: rgba(255,255,255,0.35);
+            text-align: right;
+        }
+
+        .card-body {
+            padding: 1.25rem 1.4rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+        @media (max-width: 600px) { .info-grid { grid-template-columns: repeat(2, 1fr); } }
+
+        .info-field {}
+        .info-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 0.2rem;
+        }
+        .info-value {
+            font-family: 'Syne', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .info-value.price { color: var(--sky); font-size: 1.1rem; }
+        .discount-badge {
+            font-family: monospace;
+            font-size: 0.8rem;
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+            padding: 0.1rem 0.45rem;
+            border-radius: 5px;
+        }
+
+        /* Seat tickets row */
+        .seats-section {}
+        .seats-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 0.6rem;
+        }
+        .seats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+        }
+        .seat-ticket {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--sky-light);
+            border: 1.5px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 0.45rem 0.75rem;
+        }
+        .seat-num {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            color: var(--sky);
+            min-width: 32px;
+            text-align: center;
+        }
+        .btn-dl {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--ink);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            padding: 0.35rem 0.7rem;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.72rem;
+            letter-spacing: 0.03em;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.15s;
+        }
+        .btn-dl:hover { background: var(--sky); }
+        .btn-dl svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2; }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 1.5rem;
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: color 0.15s;
+        }
+        .back-link:hover { color: var(--sky); }
+    </style>
+</head>
+<body>
+
+<nav>
+    <a class="nav-brand" href="/">✈ Book<span>My</span>Flight</a>
+    <div class="nav-links">
+        <a href="/">Search Flights</a>
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="main">
+    <div class="page-header">
+        <h1>My Bookings</h1>
+        <p>Download individual boarding passes for each seat.</p>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${bookingViews.isEmpty()}" class="empty-state">
+        <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <h3>No bookings yet</h3>
+        <p>Search for flights and book your first trip.</p>
+        <a href="/">Find Flights</a>
+    </div>
+
+    <!-- Booking cards -->
+    <div th:each="v : ${bookingViews}">
+        <div class="booking-card">
+
+            <div class="card-head">
+                <div>
+                    <div class="route-label">
+                        <span th:text="${v.flight.departureCity}"></span>
+                        <span class="route-arrow">→</span>
+                        <span th:text="${v.flight.arrivalCity}"></span>
+                    </div>
+                    <div class="booking-meta">
+                        🗓 <strong th:text="${#temporals.format(v.flight.flightTime, 'dd MMM yyyy')}"></strong>
+                        &nbsp;·&nbsp;
+                        🕐 <strong th:text="${#temporals.format(v.flight.flightTime, 'HH:mm')}"></strong>
+                    </div>
+                </div>
+                <div class="booking-ref" th:text="'BKG-' + ${v.booking.id}"></div>
+            </div>
+
+            <div class="card-body">
+                <div class="info-grid">
+                    <div class="info-field">
+                        <div class="info-label">Flight</div>
+                        <div class="info-value" th:text="'BMF-' + ${v.flight.id}"></div>
+                    </div>
+                    <div class="info-field">
+                        <div class="info-label">Seats</div>
+                        <div class="info-value" th:text="${v.booking.seatsBooked}"></div>
+                    </div>
+                    <div class="info-field">
+                        <div class="info-label">Discount</div>
+                        <div class="info-value">
+                            <span th:if="${v.booking.appliedDiscountCode == 'NONE'}">—</span>
+                            <span class="discount-badge" th:unless="${v.booking.appliedDiscountCode == 'NONE'}"
+                                  th:text="${v.booking.appliedDiscountCode}"></span>
+                        </div>
+                    </div>
+                    <div class="info-field">
+                        <div class="info-label">Total Paid</div>
+                        <div class="info-value price" th:text="'Rs.' + ${v.booking.finalPrice}"></div>
+                    </div>
+                </div>
+
+                <div class="seats-section">
+                    <div class="seats-label">Boarding Passes — one per seat</div>
+                    <div class="seats-row">
+                        <div class="seat-ticket" th:each="seat : ${v.seats}">
+                            <span class="seat-num" th:text="${seat}"></span>
+                            <a class="btn-dl"
+                               th:href="'/ticket/' + ${v.booking.id} + '/seat/' + ${seat}"
+                               target="_blank">
+                                <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <a href="/" class="back-link">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Back to Search
+    </a>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login · BookMyFlight</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #0d0d0d;
+        }
+
+        /* ── Left panel ── */
+        .panel-left {
+            background: linear-gradient(160deg, #0d0d0d 0%, #0d2a6e 60%, #1a6fff22 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .panel-left::before {
+            content: '';
+            position: absolute;
+            width: 420px; height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1a6fff18 0%, transparent 70%);
+            top: -80px; left: -80px;
+        }
+        .panel-left::after {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1a6fff12 0%, transparent 70%);
+            bottom: 60px; right: -60px;
+        }
+
+        .brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            position: relative; z-index: 1;
+        }
+        .brand span { color: #1a6fff; }
+
+        .hero-text {
+            position: relative; z-index: 1;
+        }
+        .hero-text h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+        }
+        .hero-text h1 em {
+            font-style: normal;
+            color: #1a6fff;
+        }
+        .hero-text p {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            max-width: 340px;
+        }
+
+        .stats-row {
+            display: flex;
+            gap: 2rem;
+            position: relative; z-index: 1;
+        }
+        .stat { }
+        .stat-num {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .stat-label {
+            font-size: 0.72rem;
+            color: rgba(255,255,255,0.35);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* ── Right panel ── */
+        .panel-right {
+            background: #f4f6fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-card h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0d0d0d;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.35rem;
+        }
+        .form-card .subtitle {
+            color: #6b7280;
+            font-size: 0.88rem;
+            margin-bottom: 2rem;
+        }
+
+        .field {
+            margin-bottom: 1.1rem;
+        }
+        .field label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.4rem;
+        }
+        .field input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: #0d0d0d;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .field input:focus {
+            border-color: #1a6fff;
+            box-shadow: 0 0 0 3px rgba(26,111,255,0.1);
+        }
+        .field input::placeholder { color: #c4c9d4; }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.8rem;
+            background: #0d0d0d;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+        .btn-primary:hover { background: #1a6fff; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        .footer-link a {
+            color: #1a6fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .footer-link a:hover { text-decoration: underline; }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            border-radius: 8px;
+            padding: 0.65rem 1rem;
+            font-size: 0.83rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+        .alert-success {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #16a34a;
+            border-radius: 8px;
+            padding: 0.65rem 1rem;
+            font-size: 0.83rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            body { grid-template-columns: 1fr; }
+            .panel-left { display: none; }
+            .panel-right { background: #0d0d0d; }
+            .form-card h2 { color: #fff; }
+            .form-card .subtitle { color: rgba(255,255,255,0.5); }
+            .field label { color: rgba(255,255,255,0.5); }
+            .footer-link { color: rgba(255,255,255,0.5); }
+            .field input { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.12); color: #fff; }
+            .field input::placeholder { color: rgba(255,255,255,0.25); }
+            .field input:focus { border-color: #1a6fff; background: rgba(255,255,255,0.1); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Left: branding -->
+<div class="panel-left">
+    <a class="brand" href="/">✈ Book<span>My</span>Flight</a>
+
+    <div class="hero-text">
+        <h1>Fly anywhere,<br><em>anytime.</em></h1>
+        <p>Search direct and connecting flights across India. Pick your seats, apply discounts, and book in seconds.</p>
+    </div>
+
+    <div class="stats-row">
+        <div class="stat">
+            <div class="stat-num">100+</div>
+            <div class="stat-label">Flights daily</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">8</div>
+            <div class="stat-label">Cities</div>
+        </div>
+        <div class="stat">
+            <div class="stat-num">20%</div>
+            <div class="stat-label">Max discount</div>
+        </div>
+    </div>
+</div>
+
+<!-- Right: form -->
+<div class="panel-right">
+    <div class="form-card">
+        <h2>Welcome back</h2>
+        <p class="subtitle">Sign in to your account to continue</p>
+
+        <form action="/login" method="post" autocomplete="off">
+            <div class="field">
+                <label>Username</label>
+                <input name="username" placeholder="Enter your username" required autocomplete="new-password">
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Enter your password" required autocomplete="new-password">
+            </div>
+            <button class="btn-primary" type="submit">Sign In →</button>
+        </form>
+
+        <div th:if="${param.error}" class="alert-error">⚠ Invalid username or password. Please try again.</div>
+        <div th:if="${param.signedup}" class="alert-success">✓ Account created! You can now sign in.</div>
+
+        <p class="footer-link">Don't have an account? <a href="/signup">Create one</a></p>
+    </div>
+</div>
+
+</body>
+</html>

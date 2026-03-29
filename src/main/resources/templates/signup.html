@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account · BookMyFlight</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #0d0d0d;
+        }
+
+        /* ── Left panel ── */
+        .panel-left {
+            background: linear-gradient(160deg, #0d0d0d 0%, #0d2a6e 60%, #1a6fff22 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .panel-left::before {
+            content: '';
+            position: absolute;
+            width: 420px; height: 420px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1a6fff18 0%, transparent 70%);
+            top: -80px; left: -80px;
+        }
+        .panel-left::after {
+            content: '';
+            position: absolute;
+            width: 300px; height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #1a6fff12 0%, transparent 70%);
+            bottom: 60px; right: -60px;
+        }
+
+        .brand {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1.4rem;
+            color: #fff;
+            letter-spacing: -0.02em;
+            text-decoration: none;
+            position: relative; z-index: 1;
+        }
+        .brand span { color: #1a6fff; }
+
+        .hero-text { position: relative; z-index: 1; }
+        .hero-text h1 {
+            font-family: 'Syne', sans-serif;
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            margin-bottom: 1rem;
+        }
+        .hero-text h1 em { font-style: normal; color: #1a6fff; }
+        .hero-text p {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            max-width: 340px;
+        }
+
+        .perks {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            position: relative; z-index: 1;
+        }
+        .perk {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.55);
+        }
+        .perk-icon {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            background: rgba(26,111,255,0.15);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        /* ── Right panel ── */
+        .panel-right {
+            background: #f4f6fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .form-card {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .form-card h2 {
+            font-family: 'Syne', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: #0d0d0d;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.35rem;
+        }
+        .form-card .subtitle {
+            color: #6b7280;
+            font-size: 0.88rem;
+            margin-bottom: 2rem;
+        }
+
+        .field { margin-bottom: 1.1rem; }
+        .field label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.4rem;
+        }
+        .field input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.95rem;
+            color: #0d0d0d;
+            background: #fff;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        .field input:focus {
+            border-color: #1a6fff;
+            box-shadow: 0 0 0 3px rgba(26,111,255,0.1);
+        }
+        .field input::placeholder { color: #c4c9d4; }
+
+        .field .hint {
+            font-size: 0.72rem;
+            color: #9ca3af;
+            margin-top: 0.3rem;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 0.8rem;
+            background: #1a6fff;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 0.5rem;
+        }
+        .btn-primary:hover { background: #0f52d4; }
+        .btn-primary:active { transform: scale(0.98); }
+
+        .footer-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            font-size: 0.85rem;
+            color: #6b7280;
+        }
+        .footer-link a {
+            color: #1a6fff;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .footer-link a:hover { text-decoration: underline; }
+
+        .alert-error {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #dc2626;
+            border-radius: 8px;
+            padding: 0.65rem 1rem;
+            font-size: 0.83rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        .terms {
+            font-size: 0.75rem;
+            color: #9ca3af;
+            text-align: center;
+            margin-top: 1rem;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            body { grid-template-columns: 1fr; }
+            .panel-left { display: none; }
+            .panel-right { background: #0d0d0d; }
+            .form-card h2 { color: #fff; }
+            .form-card .subtitle { color: rgba(255,255,255,0.5); }
+            .field label { color: rgba(255,255,255,0.5); }
+            .field .hint { color: rgba(255,255,255,0.3); }
+            .footer-link { color: rgba(255,255,255,0.5); }
+            .terms { color: rgba(255,255,255,0.25); }
+            .field input { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.12); color: #fff; }
+            .field input::placeholder { color: rgba(255,255,255,0.25); }
+            .field input:focus { border-color: #1a6fff; background: rgba(255,255,255,0.1); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Left: branding -->
+<div class="panel-left">
+    <a class="brand" href="/">✈ Book<span>My</span>Flight</a>
+
+    <div class="hero-text">
+        <h1>Your journey<br>starts <em>here.</em></h1>
+        <p>Join thousands of travellers booking smarter across India's top cities.</p>
+    </div>
+
+    <div class="perks">
+        <div class="perk"><div class="perk-icon">🪑</div> Choose your exact seat on every flight</div>
+        <div class="perk"><div class="perk-icon">🏷️</div> Apply discount codes for instant savings</div>
+        <div class="perk"><div class="perk-icon">🔗</div> Find connecting flights automatically</div>
+        <div class="perk"><div class="perk-icon">📋</div> View all your bookings in one place</div>
+    </div>
+</div>
+
+<!-- Right: form -->
+<div class="panel-right">
+    <div class="form-card">
+        <h2>Create account</h2>
+        <p class="subtitle">Free to join. Start booking in seconds.</p>
+
+        <form action="/signup" method="post" autocomplete="off">
+            <div class="field">
+                <label>Username</label>
+                <input name="username" placeholder="Choose a username" required autocomplete="one-time-code">
+                <div class="hint">Alphanumeric, no spaces.</div>
+            </div>
+            <div class="field">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Choose a password" required autocomplete="new-password">
+            </div>
+            <button class="btn-primary" type="submit">Create Account →</button>
+        </form>
+
+        <div th:if="${param.alreadyExists}" class="alert-error">⚠ That username is already taken. Try another.</div>
+
+        <p class="terms">By creating an account you agree to our terms of service.</p>
+        <p class="footer-link">Already have an account? <a href="/login">Sign in</a></p>
+    </div>
+</div>
+
+</body>
+</html>
